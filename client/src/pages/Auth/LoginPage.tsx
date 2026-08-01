@@ -61,7 +61,11 @@ const Login = () => {
               </label>
               <input
                 id="nip"
-                className="input input-ghost h-12 w-full rounded-lg border border-black bg-white text-black"
+                className="input h-12 w-full rounded-lg border border-black !bg-white !text-black placeholder:text-gray-500"
+                style={{
+                  backgroundColor: "white",
+                  color: "black",
+                }}
                 type="text"
                 placeholder="000001"
                 value={nip}

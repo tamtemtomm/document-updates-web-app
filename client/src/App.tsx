@@ -2,8 +2,12 @@ import "./App.css";
 import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import Login from "./pages/auth/LoginPage";
-import Home from "./pages/HomePage";
+import Login from "./pages/Auth/LoginPage";
+
+import AppLayout from "./layouts/AppLayout";
+
+import HomePage from "./pages/Home/HomePage";
+import CreateDocumentPage from "./pages/CreateDocument/CreateDocumentPage";
 
 function App() {
   const [authUser, setAuthUser] = useState(null);
@@ -12,36 +16,19 @@ function App() {
   useEffect(() => {
     const getMe = async () => {
       try {
-        console.log("Calling /api/auth/me...");
-
-        const response = await fetch(
-          "http://localhost:5000/api/auth/me",
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
-
-        console.log("Response status:", response.status);
-        console.log("Response OK:", response.ok);
+        const response = await fetch("http://localhost:5000/api/auth/me", {
+          credentials: "include",
+        });
 
         if (!response.ok) {
-          console.log("Authentication failed");
           setAuthUser(null);
           return;
         }
 
         const data = await response.json();
 
-        console.log("Auth user data:", data);
-
         setAuthUser(data);
-      } catch (error) {
-        console.error(
-          "Error checking authentication:",
-          error
-        );
-
+      } catch {
         setAuthUser(null);
       } finally {
         setIsLoading(false);
@@ -59,36 +46,24 @@ function App() {
     );
   }
 
-  console.log("Current authUser:", authUser);
-
   return (
     <Routes>
-      <Route
-        path="/"
-        element={
-          authUser ? (
-            <Home />
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      />
-
+      {/* Login */}
       <Route
         path="/login"
-        element={
-          authUser ? (
-            <Navigate to="/" replace />
-          ) : (
-            <Login />
-          )
-        }
+        element={authUser ? <Navigate to="/" replace /> : <Login />}
       />
 
+      {/* Protected Routes */}
       <Route
-        path="*"
-        element={<Navigate to="/" replace />}
-      />
+        element={authUser ? <AppLayout /> : <Navigate to="/login" replace />}
+      >
+        <Route index element={<HomePage />} />
+
+        <Route path="create" element={<CreateDocumentPage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
