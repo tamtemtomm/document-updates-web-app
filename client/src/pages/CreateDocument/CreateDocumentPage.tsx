@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
-
 import WorkingInstructionTemplate from "./WorkingInstructionTemplate";
+
+import type { WorkingInstructionDataProps } from "../../types/workingInstruction";
+import { createDocument } from "../../service/document.service";
+
 import colors from "../../config/colors";
-import { Save } from "lucide-react";
+import { Save, ChevronDown } from "lucide-react";
+import type { CreateDocumentPayload } from "../../types/createDocumentPayload";
 
 const documentTypes: string[] = [
   "PFMEA",
@@ -15,6 +19,32 @@ const CreateDocumentPage = () => {
   const [documentType, setDocumentType] = useState(documentTypes[2]);
   const [zoom, setZoom] = useState(1.2);
 
+  const [workingInstruction, setWorkingInstruction] =
+    useState<WorkingInstructionDataProps>({
+      documentNo: "IKMD-",
+      documentTitle: "-",
+      rev: "0",
+      issueDate: "01-Jan-26",
+      effDate: "02-Jan-26",
+      modelDepartment: "-",
+      modelProduct: "-",
+      partAssy: "-",
+      partNo: "-",
+      supplier: "-",
+      supplierPNo: "-",
+      department: "-",
+    });
+
+  const updateWorkingInstruction = (
+    field: keyof WorkingInstructionDataProps,
+    value: string,
+  ) => {
+    setWorkingInstruction((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
   const zoomFn = (mode: "in" | "out" | "reset") => {
     setZoom((prev) => {
       if (mode === "in") return Math.min(prev + 0.1, 2);
@@ -22,6 +52,22 @@ const CreateDocumentPage = () => {
 
       return 1;
     });
+  };
+
+  const handleSave = async () => {
+    try {
+      const documentPayload: CreateDocumentPayload = {
+        documentType,
+        data: workingInstruction,
+      };
+
+      console.log("Saving : ", documentPayload);
+      await createDocument(documentPayload);
+
+      console.log("Document saved successfully");
+    } catch (error) {
+      console.error("Failed to save the document", error);
+    }
   };
 
   useEffect(() => {
@@ -84,9 +130,11 @@ const CreateDocumentPage = () => {
             <div
               tabIndex={0}
               role="button"
-              className="btn w-[10rem] justify-start"
+              className="btn w-[11rem] justify-between"
             >
               {documentType}
+
+              <ChevronDown />
             </div>
 
             <ul
@@ -128,9 +176,7 @@ const CreateDocumentPage = () => {
           {/* Save Button */}
           <button
             className="btn btn-sm gap-2 border border-gray-300 bg-white text-black shadow-sm hover:bg-gray-100 py-5 rounded-md"
-            onClick={() => {
-              console.log("Saving document...");
-            }}
+            onClick={handleSave}
           >
             <Save size={18} />
             Save
@@ -138,7 +184,12 @@ const CreateDocumentPage = () => {
         </div>
       </div>
 
-      <WorkingInstructionTemplate zoom={zoom} onClick={handleClick} />
+      <WorkingInstructionTemplate
+        zoom={zoom}
+        onClick={handleClick}
+        data={workingInstruction}
+        onChange={updateWorkingInstruction}
+      />
     </div>
   );
 };

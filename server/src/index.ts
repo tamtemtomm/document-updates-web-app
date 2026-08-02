@@ -16,12 +16,14 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json());  
+app.use(express.json());
 app.use(cookieParser());
 
 import authRoutes from "./routes/auth.route";
+import documentRoutes from "./routes/document.route";
 
 app.use("/api/auth", authRoutes);
+app.use("/api/documents", documentRoutes);
 
 app.get("/", (req, res) => {
   res.json({

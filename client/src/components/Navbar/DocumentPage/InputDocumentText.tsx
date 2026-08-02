@@ -1,4 +1,4 @@
-import type { InputDocumentTextProps } from "../../../types/document";
+import type { InputDocumentTextProps } from "../../../types/createDocumentPayload";
 
 const InputDocumentText = ({
   left,

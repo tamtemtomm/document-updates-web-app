@@ -3,39 +3,25 @@ import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Auth/LoginPage";
-
 import AppLayout from "./layouts/AppLayout";
-
 import HomePage from "./pages/Home/HomePage";
 import CreateDocumentPage from "./pages/CreateDocument/CreateDocumentPage";
+
+import { getMe } from "./service/auth.service";
 
 function App() {
   const [authUser, setAuthUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const getMe = async () => {
-      try {
-        const response = await fetch("http://localhost:5000/api/auth/me", {
-          credentials: "include",
-        });
+    const checkAuth = async () => {
+      const user = await getMe();
 
-        if (!response.ok) {
-          setAuthUser(null);
-          return;
-        }
-
-        const data = await response.json();
-
-        setAuthUser(data);
-      } catch {
-        setAuthUser(null);
-      } finally {
-        setIsLoading(false);
-      }
+      setAuthUser(user);
+      setIsLoading(false);
     };
 
-    getMe();
+    checkAuth();
   }, []);
 
   if (isLoading) {
@@ -60,7 +46,7 @@ function App() {
       >
         <Route index element={<HomePage />} />
 
-        <Route path="create" element={<CreateDocumentPage />} />
+        <Route path="create" element={<CreateDocumentPage/>} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
